@@ -5,6 +5,7 @@ import { ProtectedRoute } from '@/core/router/ProtectedRoute';
 import { useHydrateAuth } from '@/modules/auth/hooks/useAuth';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
+import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 
 function AppRoutes() {
   useHydrateAuth();
@@ -15,6 +16,7 @@ function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<ProtectedRoute />}>
+        <Route path="/settings/security" element={<SecuritySettingsPage />} />
         <Route
           path="/copilot"
           element={
