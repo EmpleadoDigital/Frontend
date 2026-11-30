@@ -9,6 +9,7 @@ import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
 import { BillingOverviewPage } from '@/modules/billing/pages/BillingOverviewPage';
 import { UpgradeModal } from '@/modules/billing/components/UpgradeModal';
 import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
+import { CopilotChatPage } from '@/modules/copilot/pages/CopilotChatPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
@@ -39,14 +40,7 @@ function AppRoutes() {
         <Route element={<AppShell />}>
           <Route path="/settings/security" element={<SecuritySettingsPage />} />
           <Route path="/settings/billing" element={<BillingOverviewPage />} />
-          <Route
-            path="/copilot"
-            element={
-              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm">
-                Copiloto Gemini (listo para conectar)
-              </div>
-            }
-          />
+          <Route path="/copilot" element={<CopilotChatPage />} />
           <Route path="/inbox" element={<InboxPage />} />
         </Route>
       </Route>
