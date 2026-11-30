@@ -12,6 +12,7 @@ import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
 import { CopilotActionPlanCard } from '@/modules/copilot/components/CopilotActionPlanCard';
 import { CopilotResultChips } from '@/modules/copilot/components/CopilotResultChips';
 import { CopilotChatPage } from '@/modules/copilot/pages/CopilotChatPage';
+import { OnboardingPage } from '@/modules/onboarding/pages/OnboardingPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
@@ -40,6 +41,7 @@ function AppRoutes() {
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
+          <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/settings/security" element={<SecuritySettingsPage />} />
           <Route path="/settings/billing" element={<BillingOverviewPage />} />
           <Route
