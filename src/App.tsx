@@ -1,6 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { queryClient } from '@/core/query/query-client';
+import { SocketProvider } from '@/core/realtime/SocketProvider';
 import { ProtectedRoute } from '@/core/router/ProtectedRoute';
 import { useHydrateAuth } from '@/modules/auth/hooks/useAuth';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
@@ -10,14 +11,18 @@ import { UpgradeModal } from '@/modules/billing/components/UpgradeModal';
 import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
+import { NotificationCenter } from '@/shared/layout/NotificationCenter';
 
 function AppShell() {
   const { planName } = usePlanAccess();
   return (
-    <AppLayout
-      planName={planName}
-      upgradeModalSlot={<UpgradeModal />}
-    />
+    <SocketProvider>
+      <AppLayout
+        planName={planName}
+        notificationSlot={<NotificationCenter />}
+        upgradeModalSlot={<UpgradeModal />}
+      />
+    </SocketProvider>
   );
 }
 
