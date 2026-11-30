@@ -5,8 +5,21 @@ import { ProtectedRoute } from '@/core/router/ProtectedRoute';
 import { useHydrateAuth } from '@/modules/auth/hooks/useAuth';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
+import { BillingOverviewPage } from '@/modules/billing/pages/BillingOverviewPage';
+import { UpgradeModal } from '@/modules/billing/components/UpgradeModal';
+import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
+
+function AppShell() {
+  const { planName } = usePlanAccess();
+  return (
+    <AppLayout
+      planName={planName}
+      upgradeModalSlot={<UpgradeModal />}
+    />
+  );
+}
 
 function AppRoutes() {
   useHydrateAuth();
@@ -17,8 +30,9 @@ function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<ProtectedRoute />}>
-        <Route element={<AppLayout />}>
+        <Route element={<AppShell />}>
           <Route path="/settings/security" element={<SecuritySettingsPage />} />
+          <Route path="/settings/billing" element={<BillingOverviewPage />} />
           <Route
             path="/copilot"
             element={
@@ -32,14 +46,6 @@ function AppRoutes() {
             element={
               <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm">
                 Inbox WhatsApp (listo para conectar)
-              </div>
-            }
-          />
-          <Route
-            path="/settings/billing"
-            element={
-              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm">
-                Planes y Facturacion
               </div>
             }
           />
