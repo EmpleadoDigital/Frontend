@@ -10,6 +10,7 @@ import { BillingOverviewPage } from '@/modules/billing/pages/BillingOverviewPage
 import { UpgradeModal } from '@/modules/billing/components/UpgradeModal';
 import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
 import { CopilotActionPlanCard } from '@/modules/copilot/components/CopilotActionPlanCard';
+import { CopilotResultChips } from '@/modules/copilot/components/CopilotResultChips';
 import { CopilotChatPage } from '@/modules/copilot/pages/CopilotChatPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
@@ -50,12 +51,25 @@ function AppRoutes() {
                     plan={plan}
                     executionResult={executionResult}
                     onExecuted={onExecuted}
+                    resultsSlot={
+                      executionResult ? (
+                        <CopilotResultChips results={executionResult} />
+                      ) : undefined
+                    }
                   />
                 )}
               />
             }
           />
           <Route path="/inbox" element={<InboxPage />} />
+          <Route
+            path="/reports"
+            element={
+              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm text-[#2B2D31]">
+                Tablero de Reportes Operativos (Sprint 5)
+              </div>
+            }
+          />
         </Route>
       </Route>
 
