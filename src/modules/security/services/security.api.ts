@@ -1,4 +1,5 @@
 import { apiClient } from '@/core/http/api-client';
+import { unwrapArray } from '@/core/http/unwrap';
 
 export interface TwoFactorSetupResponse {
   secret: string;
@@ -50,8 +51,8 @@ export const securityApi = {
   },
 
   async getSessions(): Promise<ActiveSessionItem[]> {
-    const { data } = await apiClient.get<ActiveSessionItem[]>('/security/sessions');
-    return data;
+    const { data } = await apiClient.get('/security/sessions');
+    return unwrapArray<ActiveSessionItem>(data);
   },
 
   async revokeSession(sessionId: string): Promise<void> {
@@ -63,9 +64,7 @@ export const securityApi = {
   },
 
   async getAuditLogs(): Promise<SecurityAuditLogItem[]> {
-    const { data } = await apiClient.get<SecurityAuditLogItem[]>(
-      '/security/audit-logs',
-    );
-    return data;
+    const { data } = await apiClient.get('/security/audit-logs');
+    return unwrapArray<SecurityAuditLogItem>(data);
   },
 };

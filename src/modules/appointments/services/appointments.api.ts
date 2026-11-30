@@ -1,4 +1,5 @@
 import { apiClient } from '@/core/http/api-client';
+import { unwrapArray } from '@/core/http/unwrap';
 
 export type AppointmentStatus =
   | 'SCHEDULED'
@@ -44,10 +45,8 @@ export const appointmentsApi = {
     to?: string;
     resourceId?: string;
   }): Promise<AppointmentItem[]> {
-    const { data } = await apiClient.get<
-      AppointmentItem[] | { items: AppointmentItem[] }
-    >('/appointments', { params });
-    return Array.isArray(data) ? data : (data.items ?? []);
+    const { data } = await apiClient.get('/appointments', { params });
+    return unwrapArray<AppointmentItem>(data);
   },
 
   async create(payload: {
@@ -76,16 +75,12 @@ export const appointmentsApi = {
   },
 
   async listResources(): Promise<ResourceOption[]> {
-    const { data } = await apiClient.get<
-      ResourceOption[] | { items: ResourceOption[] }
-    >('/resources');
-    return Array.isArray(data) ? data : (data.items ?? []);
+    const { data } = await apiClient.get('/resources');
+    return unwrapArray<ResourceOption>(data);
   },
 
   async listServices(): Promise<ServiceOption[]> {
-    const { data } = await apiClient.get<
-      ServiceOption[] | { items: ServiceOption[] }
-    >('/services');
-    return Array.isArray(data) ? data : (data.items ?? []);
+    const { data } = await apiClient.get('/services');
+    return unwrapArray<ServiceOption>(data);
   },
 };

@@ -45,12 +45,16 @@ export function AppointmentsPage() {
 
   const appointmentsQuery = useQuery({
     queryKey: ['appointments', dateFilter, resourceFilter],
-    queryFn: () =>
-      appointmentsApi.list({
-        from: `${dateFilter}T00:00:00.000Z`,
-        to: `${dateFilter}T23:59:59.999Z`,
+    queryFn: () => {
+      const [y, m, d] = dateFilter.split('-').map(Number);
+      const dayStart = new Date(y, m - 1, d, 0, 0, 0, 0).toISOString();
+      const dayEnd = new Date(y, m - 1, d, 23, 59, 59, 999).toISOString();
+      return appointmentsApi.list({
+        from: dayStart,
+        to: dayEnd,
         resourceId: resourceFilter || undefined,
-      }),
+      });
+    },
   });
 
   const resourcesQuery = useQuery({
@@ -94,7 +98,7 @@ export function AppointmentsPage() {
         customerId: targetCustomerId,
         resourceId: chosenResource,
         serviceId: chosenService,
-        startAt: `${dateFilter}T${startTime}:00`,
+        startAt: new Date(`${dateFilter}T${startTime}:00`).toISOString(),
         notes: notes.trim() || undefined,
       });
     },

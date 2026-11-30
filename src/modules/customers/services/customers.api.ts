@@ -1,4 +1,5 @@
 import { apiClient } from '@/core/http/api-client';
+import { unwrapArray } from '@/core/http/unwrap';
 
 export interface CustomerItem {
   id: string;
@@ -18,11 +19,10 @@ export interface CustomersListResponse {
 
 export const customersApi = {
   async list(search?: string): Promise<CustomerItem[]> {
-    const { data } = await apiClient.get<CustomersListResponse | CustomerItem[]>(
-      '/customers',
-      { params: search ? { search } : undefined },
-    );
-    return Array.isArray(data) ? data : (data.items ?? []);
+    const { data } = await apiClient.get('/customers', {
+      params: search ? { search } : undefined,
+    });
+    return unwrapArray<CustomerItem>(data);
   },
 
   async create(payload: {
