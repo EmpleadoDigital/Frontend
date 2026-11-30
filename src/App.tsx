@@ -10,6 +10,7 @@ import { BillingOverviewPage } from '@/modules/billing/pages/BillingOverviewPage
 import { UpgradeModal } from '@/modules/billing/components/UpgradeModal';
 import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
+import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
 import { NotificationCenter } from '@/shared/layout/NotificationCenter';
 
@@ -46,14 +47,7 @@ function AppRoutes() {
               </div>
             }
           />
-          <Route
-            path="/inbox"
-            element={
-              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm">
-                Inbox WhatsApp (listo para conectar)
-              </div>
-            }
-          />
+          <Route path="/inbox" element={<InboxPage />} />
         </Route>
       </Route>
 
