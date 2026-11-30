@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Plus, Search, Trash2, Users } from 'lucide-react';
 import { extractApiErrorMessage } from '@/modules/auth/hooks/useAuth';
 import { customersApi } from '@/modules/customers/services/customers.api';
@@ -116,7 +117,12 @@ export function CustomersPage() {
                   {customers.map((c) => (
                     <tr key={c.id} className="hover:bg-[#F6F7F9]">
                       <td className="py-3 pr-4 font-semibold text-[#2B2D31]">
-                        <div>{c.fullName}</div>
+                        <Link
+                          to={`/customers/${c.id}`}
+                          className="hover:underline decoration-[#FFC93C] decoration-2"
+                        >
+                          {c.fullName}
+                        </Link>
                         {c.email && (
                           <div className="text-[11px] font-normal text-[#2B2D31]/60">
                             {c.email}

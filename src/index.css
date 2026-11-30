@@ -6,14 +6,48 @@
   --brand-silver: #d9dadc;
   --brand-yellow: #ffc93c;
   --brand-yellow-hover: #f2b71c;
-  --surface-canvas: #f6f7f9;
+  --surface-canvas: #f5f6f8;
   --surface-card: #ffffff;
+}
+
+@keyframes ed-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ed-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@layer utilities {
+  .animate-ed-fade-up {
+    animation: ed-fade-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .animate-ed-scale-in {
+    animation: ed-scale-in 0.22s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 }
 
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
     background-color: var(--surface-canvas);
+    background-image: radial-gradient(rgba(43, 45, 49, 0.045) 1px, transparent 1px);
+    background-size: 22px 22px;
     color: var(--brand-gray);
   }
 

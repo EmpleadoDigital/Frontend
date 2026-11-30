@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link } from 'react-router-dom';
 import { Calendar, Check, Clock, Plus, UserPlus, X } from 'lucide-react';
+import { apiClient } from '@/core/http/api-client';
+import { unwrapArray } from '@/core/http/unwrap';
 import { extractApiErrorMessage } from '@/modules/auth/hooks/useAuth';
 import {
   appointmentsApi,
@@ -70,6 +73,39 @@ export function AppointmentsPage() {
   const customersQuery = useQuery({
     queryKey: ['customers'],
     queryFn: () => customersApi.list(),
+  });
+
+  const firstServiceId = servicesQuery.data?.[0]?.id;
+  const freeSlotsQuery = useQuery({
+    queryKey: ['appointments', 'free-slots', dateFilter, firstServiceId, resourceFilter],
+    queryFn: async () => {
+      const { data } = await apiClient.get<{
+        slots?: Array<{
+          startTimeLocal?: string;
+          startTime?: string;
+          resourceId: string;
+          resourceName: string;
+        }>;
+      }>(
+        '/appointments/free-slots',
+        {
+          params: {
+            date: dateFilter,
+            serviceId: firstServiceId,
+            resourceId: resourceFilter || undefined,
+          },
+        },
+      );
+      return Array.isArray(data)
+        ? data
+        : unwrapArray<{
+            startTimeLocal?: string;
+            startTime?: string;
+            resourceId: string;
+            resourceName: string;
+          }>(data.slots ?? data);
+    },
+    enabled: Boolean(firstServiceId),
   });
 
   const statusMutation = useMutation({
@@ -256,6 +292,39 @@ export function AppointmentsPage() {
         </CardContent>
       </Card>
 
+      {(freeSlotsQuery.data?.length ?? 0) > 0 && (
+        <Card>
+          <CardContent className="pt-4 space-y-2.5">
+            <p className="text-xs font-bold uppercase tracking-wide text-[#2B2D31]">
+              Espacios libres detectados ({dateFilter})
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {freeSlotsQuery.data?.slice(0, 12).map((slot, idx) => {
+                const timeLabel = (
+                  slot.startTimeLocal ??
+                  slot.startTime ??
+                  '09:00'
+                ).slice(0, 5);
+                return (
+                  <button
+                    key={`${timeLabel}-${slot.resourceId}-${idx}`}
+                    type="button"
+                    onClick={() => {
+                      setStartTime(timeLabel);
+                      setResourceId(slot.resourceId);
+                      setModalOpen(true);
+                    }}
+                    className="rounded-xl border border-[#D9DADC] bg-[#F6F7F9] px-3 py-1.5 text-xs font-semibold text-[#2B2D31] hover:border-[#2B2D31] hover:bg-[#FFC93C]/25 cursor-pointer"
+                  >
+                    {timeLabel} · {slot.resourceName}
+                  </button>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
       <Modal
         open={modalOpen}
         onClose={() => setModalOpen(false)}
@@ -311,6 +380,30 @@ export function AppointmentsPage() {
             </select>
           )}
 
+          {((resourcesQuery.data?.length ?? 0) === 0 ||
+            (servicesQuery.data?.length ?? 0) === 0) && (
+            <div className="rounded-xl border border-[#FFC93C] bg-[#FFC93C]/15 p-3 text-xs text-[#2B2D31] space-y-1.5">
+              <p className="font-semibold">
+                Faltan datos para agendar una cita:
+              </p>
+              <div className="flex flex-wrap gap-3 underline decoration-[#2B2D31]/40">
+                {(resourcesQuery.data?.length ?? 0) === 0 && (
+                  <Link to="/resources" onClick={() => setModalOpen(false)}>
+                    Agregar colaborador
+                  </Link>
+                )}
+                {(servicesQuery.data?.length ?? 0) === 0 && (
+                  <Link to="/services" onClick={() => setModalOpen(false)}>
+                    Agregar servicio
+                  </Link>
+                )}
+                <Link to="/onboarding" onClick={() => setModalOpen(false)}>
+                  Ir al Onboarding
+                </Link>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">
               <Label>Colaborador</Label>
@@ -341,6 +434,30 @@ export function AppointmentsPage() {
               </select>
             </div>
           </div>
+
+          {((resourcesQuery.data?.length ?? 0) === 0 ||
+            (servicesQuery.data?.length ?? 0) === 0) && (
+            <div className="rounded-xl border border-[#FFC93C] bg-[#FFC93C]/15 p-3 text-xs text-[#2B2D31] space-y-1.5">
+              <p className="font-semibold">
+                Faltan datos para agendar una cita:
+              </p>
+              <div className="flex flex-wrap gap-3 underline decoration-[#2B2D31]/40">
+                {(resourcesQuery.data?.length ?? 0) === 0 && (
+                  <Link to="/resources" onClick={() => setModalOpen(false)}>
+                    Agregar colaborador
+                  </Link>
+                )}
+                {(servicesQuery.data?.length ?? 0) === 0 && (
+                  <Link to="/services" onClick={() => setModalOpen(false)}>
+                    Agregar servicio
+                  </Link>
+                )}
+                <Link to="/onboarding" onClick={() => setModalOpen(false)}>
+                  Ir al Onboarding
+                </Link>
+              </div>
+            </div>
+          )}
 
           <div className="grid grid-cols-2 gap-3">
             <div className="space-y-1.5">

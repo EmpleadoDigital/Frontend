@@ -62,7 +62,7 @@ export function OnboardingPage() {
   });
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="w-full space-y-6">
       <div>
         <h1 className="text-2xl font-bold text-[#2B2D31]">
           Configuracion Inicial de tu Negocio
