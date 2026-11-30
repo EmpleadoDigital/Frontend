@@ -1,32 +1,40 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { queryClient } from '@/core/query/query-client';
+import { ProtectedRoute } from '@/core/router/ProtectedRoute';
+import { useHydrateAuth } from '@/modules/auth/hooks/useAuth';
+import { LoginPage } from '@/modules/auth/pages/LoginPage';
+import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
+
+function AppRoutes() {
+  useHydrateAuth();
+
+  return (
+    <Routes>
+      <Route path="/login" element={<LoginPage />} />
+      <Route path="/register" element={<RegisterPage />} />
+
+      <Route element={<ProtectedRoute />}>
+        <Route
+          path="/copilot"
+          element={
+            <div className="p-8 text-sm font-medium text-[#2B2D31]">
+              Copiloto Gemini (en construccion)
+            </div>
+          }
+        />
+      </Route>
+
+      <Route path="*" element={<Navigate to="/login" replace />} />
+    </Routes>
+  );
+}
 
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>
-        <Routes>
-          <Route
-            path="/"
-            element={
-              <div className="min-h-screen flex items-center justify-center bg-[#F6F7F9] p-6">
-                <div className="rounded-2xl border border-[#D9DADC] bg-white p-8 shadow-sm text-center max-w-md">
-                  <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-xl bg-[#2B2D31] text-[#FFC93C] font-extrabold text-xl">
-                    ED
-                  </div>
-                  <h1 className="text-xl font-bold text-[#2B2D31]">
-                    Empleado Digital
-                  </h1>
-                  <p className="mt-2 text-sm text-[#2B2D31]/70">
-                    Arquitectura base inicializada correctamente.
-                  </p>
-                </div>
-              </div>
-            }
-          />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <AppRoutes />
       </BrowserRouter>
     </QueryClientProvider>
   );
