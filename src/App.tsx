@@ -15,6 +15,7 @@ import { CopilotResultChips } from '@/modules/copilot/components/CopilotResultCh
 import { CopilotChatPage } from '@/modules/copilot/pages/CopilotChatPage';
 import { CustomersPage } from '@/modules/customers/pages/CustomersPage';
 import { OnboardingPage } from '@/modules/onboarding/pages/OnboardingPage';
+import { PaymentsCenterPage } from '@/modules/payments/pages/PaymentsCenterPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
@@ -68,6 +69,7 @@ function AppRoutes() {
             }
           />
           <Route path="/inbox" element={<InboxPage />} />
+          <Route path="/payments" element={<PaymentsCenterPage />} />
           <Route
             path="/reports"
             element={
