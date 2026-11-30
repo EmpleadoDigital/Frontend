@@ -6,6 +6,7 @@ import { useHydrateAuth } from '@/modules/auth/hooks/useAuth';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
+import { AppLayout } from '@/shared/layout/AppLayout';
 
 function AppRoutes() {
   useHydrateAuth();
@@ -16,15 +17,33 @@ function AppRoutes() {
       <Route path="/register" element={<RegisterPage />} />
 
       <Route element={<ProtectedRoute />}>
-        <Route path="/settings/security" element={<SecuritySettingsPage />} />
-        <Route
-          path="/copilot"
-          element={
-            <div className="p-8 text-sm font-medium text-[#2B2D31]">
-              Copiloto Gemini (en construccion)
-            </div>
-          }
-        />
+        <Route element={<AppLayout />}>
+          <Route path="/settings/security" element={<SecuritySettingsPage />} />
+          <Route
+            path="/copilot"
+            element={
+              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm">
+                Copiloto Gemini (listo para conectar)
+              </div>
+            }
+          />
+          <Route
+            path="/inbox"
+            element={
+              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm">
+                Inbox WhatsApp (listo para conectar)
+              </div>
+            }
+          />
+          <Route
+            path="/settings/billing"
+            element={
+              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm">
+                Planes y Facturacion
+              </div>
+            }
+          />
+        </Route>
       </Route>
 
       <Route path="*" element={<Navigate to="/login" replace />} />
