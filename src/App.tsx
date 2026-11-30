@@ -6,6 +6,7 @@ import { ProtectedRoute } from '@/core/router/ProtectedRoute';
 import { useHydrateAuth } from '@/modules/auth/hooks/useAuth';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
+import { AppointmentsPage } from '@/modules/appointments/pages/AppointmentsPage';
 import { BillingOverviewPage } from '@/modules/billing/pages/BillingOverviewPage';
 import { UpgradeModal } from '@/modules/billing/components/UpgradeModal';
 import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
@@ -43,6 +44,7 @@ function AppRoutes() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>
           <Route path="/onboarding" element={<OnboardingPage />} />
+          <Route path="/appointments" element={<AppointmentsPage />} />
           <Route path="/customers" element={<CustomersPage />} />
           <Route path="/settings/security" element={<SecuritySettingsPage />} />
           <Route path="/settings/billing" element={<BillingOverviewPage />} />
