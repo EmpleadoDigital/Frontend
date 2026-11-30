@@ -2,50 +2,49 @@ import { useEffect } from 'react';
 import { useAuthStore } from '@/core/auth/auth.store';
 import { authApi } from '@/modules/auth/services/auth.api';
 
+let activeHydrationPromise: Promise<void> | null = null;
+
 export function useHydrateAuth() {
-  const refreshToken = useAuthStore((s) => s.refreshToken);
-  const accessToken = useAuthStore((s) => s.accessToken);
   const isHydrated = useAuthStore((s) => s.isHydrated);
-  const setSession = useAuthStore((s) => s.setSession);
-  const setTokens = useAuthStore((s) => s.setTokens);
-  const clearSession = useAuthStore((s) => s.clearSession);
-  const setHydrated = useAuthStore((s) => s.setHydrated);
 
   useEffect(() => {
     if (isHydrated) return;
 
-    let cancelled = false;
-    async function hydrate() {
-      if (!refreshToken && !accessToken) {
-        if (!cancelled) setHydrated(true);
-        return;
-      }
+    if (!activeHydrationPromise) {
+      activeHydrationPromise = (async () => {
+        const { accessToken, refreshToken, setSession, setTokens, clearSession, setHydrated } =
+          useAuthStore.getState();
 
-      try {
-        let currentTokens = {
-          accessToken: accessToken ?? '',
-          refreshToken: refreshToken ?? '',
-        };
-        if (!currentTokens.accessToken && currentTokens.refreshToken) {
-          currentTokens = await authApi.refresh(currentTokens.refreshToken);
-          if (!cancelled) setTokens(currentTokens);
+        if (!refreshToken && !accessToken) {
+          setHydrated(true);
+          return;
         }
-        const user = await authApi.getMe();
-        if (!cancelled) {
+
+        try {
+          let currentTokens = {
+            accessToken: accessToken ?? '',
+            refreshToken: refreshToken ?? '',
+          };
+
+          if (!currentTokens.accessToken && currentTokens.refreshToken) {
+            const refreshed = await authApi.refresh(currentTokens.refreshToken);
+            currentTokens = {
+              accessToken: refreshed.accessToken,
+              refreshToken: refreshed.refreshToken,
+            };
+            setTokens(currentTokens);
+          }
+
+          const user = await authApi.getMe();
           setSession(user, currentTokens);
-        }
-      } catch {
-        if (!cancelled) {
+        } catch {
           clearSession();
+        } finally {
+          activeHydrationPromise = null;
         }
-      }
+      })();
     }
-
-    void hydrate();
-    return () => {
-      cancelled = true;
-    };
-  }, [accessToken, refreshToken, isHydrated, setSession, setTokens, clearSession, setHydrated]);
+  }, [isHydrated]);
 }
 
 export function extractApiErrorMessage(err: unknown, fallback: string): string {

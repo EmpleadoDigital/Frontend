@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { queryClient } from '@/core/query/query-client';
 import { SocketProvider } from '@/core/realtime/SocketProvider';
 import { ProtectedRoute } from '@/core/router/ProtectedRoute';
@@ -21,6 +21,37 @@ import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsP
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
 import { NotificationCenter } from '@/shared/layout/NotificationCenter';
+
+function ModuleComingSoonPage() {
+  return (
+    <div className="mx-auto max-w-lg rounded-2xl border border-[#D9DADC] bg-white p-8 text-center shadow-xs space-y-3">
+      <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#2B2D31] text-[#FFC93C] font-extrabold">
+        ED
+      </div>
+      <h2 className="text-lg font-bold text-[#2B2D31]">
+        Modulo en construccion
+      </h2>
+      <p className="text-sm text-[#2B2D31]/70">
+        Esta seccion estara disponible en la siguiente entrega. Tu sesion sigue
+        activa y puedes navegar a los demas modulos.
+      </p>
+      <div className="pt-2 flex justify-center gap-2">
+        <Link
+          to="/copilot"
+          className="inline-flex items-center justify-center rounded-xl bg-[#FFC93C] px-4 py-2 text-xs font-semibold text-[#2B2D31] hover:bg-[#F2B71C]"
+        >
+          Ir al Copiloto
+        </Link>
+        <Link
+          to="/appointments"
+          className="inline-flex items-center justify-center rounded-xl border border-[#D9DADC] bg-white px-4 py-2 text-xs font-medium text-[#2B2D31] hover:bg-[#F6F7F9]"
+        >
+          Ir a Agenda
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function AppShell() {
   const { planName } = usePlanAccess();
@@ -72,10 +103,11 @@ function AppRoutes() {
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/payments" element={<PaymentsCenterPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route path="*" element={<ModuleComingSoonPage />} />
         </Route>
       </Route>
 
-      <Route path="*" element={<Navigate to="/login" replace />} />
+      <Route path="*" element={<Navigate to="/copilot" replace />} />
     </Routes>
   );
 }
