@@ -1,12 +1,20 @@
 import type { LucideIcon } from 'lucide-react';
 import {
   BarChart3,
+  Briefcase,
+  Building2,
   Calendar,
+  CalendarCheck,
   CreditCard,
   LayoutDashboard,
+  MessageCircle,
   MessageSquare,
+  Package,
+  Percent,
+  Receipt,
   Shield,
   Sparkles,
+  UserCog,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -53,6 +61,36 @@ export function getNavItems(
       roles: ['OWNER', 'STAFF'],
     },
     {
+      label: labels?.resourceLabel || 'Colaboradores',
+      to: '/resources',
+      icon: UserCog,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Servicios',
+      to: '/services',
+      icon: Briefcase,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Productos',
+      to: '/products',
+      icon: Package,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Ventas POS',
+      to: '/sales',
+      icon: Receipt,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Descuentos',
+      to: '/discounts',
+      icon: Percent,
+      roles: ['OWNER'],
+    },
+    {
       label: 'Cobranza',
       to: '/payments',
       icon: Wallet,
@@ -62,6 +100,24 @@ export function getNavItems(
       label: 'Reportes',
       to: '/reports',
       icon: BarChart3,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Mi Negocio',
+      to: '/settings/business',
+      icon: Building2,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Config. WhatsApp',
+      to: '/settings/whatsapp',
+      icon: MessageCircle,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Google Calendar',
+      to: '/settings/integrations',
+      icon: CalendarCheck,
       roles: ['OWNER'],
     },
     {

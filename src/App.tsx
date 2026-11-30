@@ -13,12 +13,21 @@ import { usePlanAccess } from '@/modules/billing/hooks/usePlanAccess';
 import { CopilotActionPlanCard } from '@/modules/copilot/components/CopilotActionPlanCard';
 import { CopilotResultChips } from '@/modules/copilot/components/CopilotResultChips';
 import { CopilotChatPage } from '@/modules/copilot/pages/CopilotChatPage';
+import { CustomerDetailPage } from '@/modules/customers/pages/CustomerDetailPage';
 import { CustomersPage } from '@/modules/customers/pages/CustomersPage';
+import { DiscountsPage } from '@/modules/discounts/pages/DiscountsPage';
+import { IntegrationsPage } from '@/modules/google-calendar/pages/IntegrationsPage';
 import { OnboardingPage } from '@/modules/onboarding/pages/OnboardingPage';
 import { PaymentsCenterPage } from '@/modules/payments/pages/PaymentsCenterPage';
+import { ProductsPage } from '@/modules/products/pages/ProductsPage';
 import { ReportsPage } from '@/modules/reports/pages/ReportsPage';
+import { ResourcesPage } from '@/modules/resources/pages/ResourcesPage';
+import { SalesPage } from '@/modules/sales/pages/SalesPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
+import { ServicesPage } from '@/modules/services/pages/ServicesPage';
+import { BusinessProfilePage } from '@/modules/tenant/pages/BusinessProfilePage';
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
+import { WhatsAppSettingsPage } from '@/modules/whatsapp/pages/WhatsAppSettingsPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
 import { NotificationCenter } from '@/shared/layout/NotificationCenter';
 
@@ -79,6 +88,15 @@ function AppRoutes() {
           <Route path="/onboarding" element={<OnboardingPage />} />
           <Route path="/appointments" element={<AppointmentsPage />} />
           <Route path="/customers" element={<CustomersPage />} />
+          <Route path="/customers/:id" element={<CustomerDetailPage />} />
+          <Route path="/resources" element={<ResourcesPage />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/sales" element={<SalesPage />} />
+          <Route path="/discounts" element={<DiscountsPage />} />
+          <Route path="/settings/business" element={<BusinessProfilePage />} />
+          <Route path="/settings/whatsapp" element={<WhatsAppSettingsPage />} />
+          <Route path="/settings/integrations" element={<IntegrationsPage />} />
           <Route path="/settings/security" element={<SecuritySettingsPage />} />
           <Route path="/settings/billing" element={<BillingOverviewPage />} />
           <Route

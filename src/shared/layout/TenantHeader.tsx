@@ -20,7 +20,7 @@ export function TenantHeader({
   const user = useAuthStore((s) => s.user);
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#D9DADC] bg-white/95 px-4 sm:px-6 backdrop-blur-xs">
+    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-[#D9DADC]/80 bg-white/85 px-4 sm:px-6 backdrop-blur-md">
       <div className="flex items-center gap-3 min-w-0">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#2B2D31] text-[#FFC93C] font-extrabold text-xs lg:hidden">
           ED
