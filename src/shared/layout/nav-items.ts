@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  BarChart3,
   Calendar,
   CreditCard,
   LayoutDashboard,
@@ -7,6 +8,7 @@ import {
   Shield,
   Sparkles,
   Users,
+  Wallet,
 } from 'lucide-react';
 import type { UserRole } from '@/core/auth/auth.types';
 
@@ -49,6 +51,18 @@ export function getNavItems(
       to: '/customers',
       icon: Users,
       roles: ['OWNER', 'STAFF'],
+    },
+    {
+      label: 'Cobranza',
+      to: '/payments',
+      icon: Wallet,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Reportes',
+      to: '/reports',
+      icon: BarChart3,
+      roles: ['OWNER'],
     },
     {
       label: 'Seguridad 2FA',
