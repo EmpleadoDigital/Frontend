@@ -16,6 +16,7 @@ import { CopilotChatPage } from '@/modules/copilot/pages/CopilotChatPage';
 import { CustomersPage } from '@/modules/customers/pages/CustomersPage';
 import { OnboardingPage } from '@/modules/onboarding/pages/OnboardingPage';
 import { PaymentsCenterPage } from '@/modules/payments/pages/PaymentsCenterPage';
+import { ReportsPage } from '@/modules/reports/pages/ReportsPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
 import { AppLayout } from '@/shared/layout/AppLayout';
@@ -70,14 +71,7 @@ function AppRoutes() {
           />
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/payments" element={<PaymentsCenterPage />} />
-          <Route
-            path="/reports"
-            element={
-              <div className="rounded-2xl border border-[#D9DADC] bg-white p-6 text-sm text-[#2B2D31]">
-                Tablero de Reportes Operativos (Sprint 5)
-              </div>
-            }
-          />
+          <Route path="/reports" element={<ReportsPage />} />
         </Route>
       </Route>
 
