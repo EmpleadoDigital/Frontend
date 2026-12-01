@@ -5,12 +5,11 @@ import {
   Copy,
   CreditCard,
   DollarSign,
-  ExternalLink,
-  Link2,
   Send,
 } from 'lucide-react';
 import { extractApiErrorMessage } from '@/modules/auth/hooks/useAuth';
 import { FeatureGate } from '@/modules/billing/components/FeatureGate';
+import { PayPalCardCheckout } from '@/modules/payments/components/PayPalCardCheckout';
 import {
   paymentsApi,
   type CreatePayPalOrderResponse,
@@ -72,6 +71,7 @@ export function PaymentsCenterPage() {
     onSuccess: (data) => {
       setGeneratedOrder(data);
       setCopied(false);
+      setError(null);
       setFeedback(null);
       void queryClient.invalidateQueries({ queryKey: ['payments'] });
     },
@@ -210,8 +210,8 @@ export function PaymentsCenterPage() {
                           paypalOrderMutation.mutate(item.appointmentId)
                         }
                       >
-                        <Link2 className="h-3.5 w-3.5" />
-                        Link PayPal
+                        <CreditCard className="h-3.5 w-3.5" />
+                        Cobrar tarjeta
                       </Button>
                       <Button
                         size="sm"
@@ -347,15 +347,18 @@ export function PaymentsCenterPage() {
 
       <Modal
         open={Boolean(generatedOrder)}
-        onClose={() => setGeneratedOrder(null)}
-        title="Enlace de Cobro PayPal Sandbox"
-        description="Comparte esta pagina publica con el cliente para que pague con PayPal en MXN sin crear cuenta."
+        onClose={() => {
+          setError(null);
+          setGeneratedOrder(null);
+        }}
+        title="Cobro con Tarjeta · PayPal Sandbox"
+        description="Cobra ahora mismo con tarjeta de debito o credito de prueba, o comparte el enlace publico /pay/:paymentId."
       >
         {generatedOrder && (
           <div className="space-y-4">
             <div className="rounded-xl border border-[#D9DADC] bg-[#F6F7F9] p-3.5 space-y-2 text-xs">
               <div className="flex justify-between">
-                <span className="text-[#2B2D31]/65">Monto</span>
+                <span className="text-[#2B2D31]/65">Monto a cobrar</span>
                 <span className="font-bold text-[#2B2D31]">
                   ${generatedOrder.amount.toFixed(2)} {generatedOrder.currency}
                 </span>
@@ -368,8 +371,40 @@ export function PaymentsCenterPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label>Enlace publico (/pay/:paymentId)</Label>
+            {error && (
+              <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                {error}
+              </div>
+            )}
+
+            <PayPalCardCheckout
+              amount={generatedOrder.amount}
+              currency={generatedOrder.currency || 'MXN'}
+              createOrder={async () => generatedOrder.paypalOrderId}
+              onApproveOrder={async (orderId) => {
+                try {
+                  await paymentsApi.capturePayPalOrder(orderId);
+                  setError(null);
+                  setGeneratedOrder(null);
+                  setFeedback({
+                    type: 'success',
+                    text: 'Pago con tarjeta capturado correctamente en PayPal Sandbox.',
+                  });
+                  void queryClient.invalidateQueries({ queryKey: ['payments'] });
+                } catch (err) {
+                  setError(
+                    extractApiErrorMessage(
+                      err,
+                      'No se pudo capturar el pago con tarjeta.',
+                    ),
+                  );
+                }
+              }}
+              onError={setError}
+            />
+
+            <div className="space-y-1.5 border-t border-[#D9DADC]/70 pt-3">
+              <Label>O compartir enlace publico (/pay/:paymentId)</Label>
               <div className="flex gap-2">
                 <Input value={generatedOrder.publicUrl} readOnly />
                 <Button
@@ -386,18 +421,16 @@ export function PaymentsCenterPage() {
               </div>
             </div>
 
-            <div className="flex flex-wrap justify-end gap-2 pt-1">
-              <a
-                href={generatedOrder.publicUrl}
-                target="_blank"
-                rel="noreferrer"
+            <div className="flex justify-end pt-1">
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setError(null);
+                  setGeneratedOrder(null);
+                }}
               >
-                <Button variant="outline">
-                  <ExternalLink className="h-4 w-4" />
-                  Abrir checkout
-                </Button>
-              </a>
-              <Button onClick={() => setGeneratedOrder(null)}>Listo</Button>
+                Cerrar
+              </Button>
             </div>
           </div>
         )}
