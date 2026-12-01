@@ -54,6 +54,10 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
       invalidate([['payments']], 'Pago capturado', 'Se confirmo un pago en tiempo real.', '/payments', 'payment:captured');
     });
 
+    socket.on('promotion:sent', () => {
+      invalidate([['promotions']], 'Promocion enviada', 'Tu campana promocional fue procesada.', '/promotions', 'promotion:sent');
+    });
+
     socket.on('inventory:low_stock', () => {
       invalidate([['products']], 'Stock bajo', 'Un producto alcanzo su minimo de inventario.', '/products', 'inventory:low_stock');
     });

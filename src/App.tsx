@@ -21,6 +21,7 @@ import { OnboardingPage } from '@/modules/onboarding/pages/OnboardingPage';
 import { PaymentsCenterPage } from '@/modules/payments/pages/PaymentsCenterPage';
 import { PublicCheckoutPage } from '@/modules/payments/pages/PublicCheckoutPage';
 import { ProductsPage } from '@/modules/products/pages/ProductsPage';
+import { PromotionsPage } from '@/modules/promotions/pages/PromotionsPage';
 import { ReportsPage } from '@/modules/reports/pages/ReportsPage';
 import { ResourcesPage } from '@/modules/resources/pages/ResourcesPage';
 import { SalesPage } from '@/modules/sales/pages/SalesPage';
@@ -96,6 +97,7 @@ function AppRoutes() {
           <Route path="/products" element={<ProductsPage />} />
           <Route path="/sales" element={<SalesPage />} />
           <Route path="/discounts" element={<DiscountsPage />} />
+          <Route path="/promotions" element={<PromotionsPage />} />
           <Route path="/settings/business" element={<BusinessProfilePage />} />
           <Route path="/settings/whatsapp" element={<WhatsAppSettingsPage />} />
           <Route path="/settings/integrations" element={<IntegrationsPage />} />
