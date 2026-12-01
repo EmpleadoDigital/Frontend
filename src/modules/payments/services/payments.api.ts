@@ -94,12 +94,26 @@ export interface SendReminderResponse {
   deliveryStatus: string;
 }
 
+export interface PayPalClientConfig {
+  configured: boolean;
+  clientId: string | null;
+  mode: string;
+  currency: string;
+}
+
 const publicHttp = axios.create({
   baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
 export const paymentsApi = {
+  async getPayPalClientConfig(): Promise<PayPalClientConfig> {
+    const { data } = await publicHttp.get<PayPalClientConfig>(
+      '/payments/paypal/config',
+    );
+    return data;
+  },
+
   async listPending(): Promise<PendingPaymentItem[]> {
     const { data } = await apiClient.get<PendingPaymentItem[]>('/payments/pending');
     return data;

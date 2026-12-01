@@ -1,23 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
-import { PayPalButtons, PayPalScriptProvider } from '@paypal/react-paypal-js';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   AlertCircle,
   Calendar,
   CheckCircle2,
-  ExternalLink,
   Lock,
   Receipt,
   ShieldCheck,
 } from 'lucide-react';
 import { useParams, useSearchParams } from 'react-router-dom';
 import { extractApiErrorMessage } from '@/modules/auth/hooks/useAuth';
+import { PayPalCardCheckout } from '@/modules/payments/components/PayPalCardCheckout';
 import { paymentsApi } from '@/modules/payments/services/payments.api';
 import { Badge } from '@/shared/ui/Badge';
-import { Button } from '@/shared/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/shared/ui/Card';
-
-const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID?.trim() || '';
 
 export function PublicCheckoutPage() {
   const { paymentId = '' } = useParams();
@@ -90,7 +86,7 @@ export function PublicCheckoutPage() {
                 {summary?.business.name || 'Empleado Digital'}
               </p>
               <p className="text-[11px] text-[#D9DADC]/70">
-                Checkout seguro · PayPal Sandbox
+                Pago con tarjeta · PayPal Sandbox
               </p>
             </div>
           </div>
@@ -243,49 +239,16 @@ export function PublicCheckoutPage() {
                       Confirmando pago con PayPal Sandbox...
                     </p>
                   </div>
-                ) : PAYPAL_CLIENT_ID && summary.paypalOrderId ? (
-                  <div className="space-y-2">
-                    <PayPalScriptProvider
-                      options={{
-                        clientId: PAYPAL_CLIENT_ID,
-                        currency: summary.currency || 'MXN',
-                        intent: 'capture',
-                      }}
-                    >
-                      <PayPalButtons
-                        style={{
-                          layout: 'vertical',
-                          shape: 'rect',
-                          label: 'pay',
-                        }}
-                        createOrder={async () => summary.paypalOrderId!}
-                        onApprove={async (data) => {
-                          await captureMutation.mutateAsync(data.orderID);
-                        }}
-                        onCancel={() => {
-                          setCheckoutError(
-                            'Cancelaste la ventana de PayPal antes de confirmar el pago.',
-                          );
-                        }}
-                        onError={() => {
-                          setCheckoutError(
-                            'Ocurrio un error al cargar o procesar PayPal Sandbox.',
-                          );
-                        }}
-                      />
-                    </PayPalScriptProvider>
-                  </div>
-                ) : summary.approvalUrl ? (
-                  <a
-                    href={summary.approvalUrl}
-                    rel="noreferrer"
-                    className="block"
-                  >
-                    <Button className="w-full" size="lg">
-                      <ExternalLink className="h-4 w-4" />
-                      Pagar con PayPal Sandbox
-                    </Button>
-                  </a>
+                ) : summary.paypalOrderId ? (
+                  <PayPalCardCheckout
+                    amount={summary.amount}
+                    currency={summary.currency || 'MXN'}
+                    createOrder={async () => summary.paypalOrderId!}
+                    onApproveOrder={async (orderId) => {
+                      await captureMutation.mutateAsync(orderId);
+                    }}
+                    onError={setCheckoutError}
+                  />
                 ) : (
                   <div className="rounded-xl border border-[#D9DADC] bg-[#F6F7F9] p-3 text-xs text-[#2B2D31]/70 text-center">
                     Este cobro aun no tiene una orden PayPal Sandbox generada. Solicita un nuevo enlace al negocio.

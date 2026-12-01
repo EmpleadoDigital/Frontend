@@ -22,6 +22,7 @@ import { unwrapArray } from '@/core/http/unwrap';
 import { useNotificationsStore } from '@/core/realtime/notifications.store';
 import { extractApiErrorMessage } from '@/modules/auth/hooks/useAuth';
 import { plansApi } from '@/modules/billing/services/plans.api';
+import { usePayPalClientId } from '@/modules/payments/hooks/usePayPalClientId';
 import { tenantApi } from '@/modules/tenant/services/tenant.api';
 import { Badge } from '@/shared/ui/Badge';
 import { Button } from '@/shared/ui/Button';
@@ -64,7 +65,6 @@ interface TunnelProbeState {
 const TUNNEL_STORAGE_KEY = 'ed_cloudflared_url';
 const WS_URL = import.meta.env.VITE_WS_URL || 'http://localhost:3000';
 const MAPS_KEY = import.meta.env.VITE_GOOGLE_MAPS_API_KEY?.trim() ?? '';
-const PAYPAL_CLIENT_ID = import.meta.env.VITE_PAYPAL_CLIENT_ID?.trim() ?? '';
 
 function getInitialTunnelUrl(): string {
   const saved = localStorage.getItem(TUNNEL_STORAGE_KEY);
@@ -117,6 +117,8 @@ function StatusIcon({ status }: { status: CheckState }) {
 export function SystemCheckPage() {
   const user = useAuthStore((s) => s.user);
   const socketConnected = useNotificationsStore((s) => s.socketConnected);
+  const { isConfigured: paypalClientConfigured, isLoading: paypalConfigLoading } =
+    usePayPalClientId();
   const hasTenant = Boolean(user?.tenantId);
 
   const [tunnelUrl, setTunnelUrl] = useState<string>(getInitialTunnelUrl);
@@ -184,11 +186,11 @@ export function SystemCheckPage() {
       plansQuery.refetch(),
       ...(hasTenant
         ? [
-            tenantQuery.refetch(),
-            calendarQuery.refetch(),
-            whatsappQuery.refetch(),
-            usageQuery.refetch(),
-          ]
+          tenantQuery.refetch(),
+          calendarQuery.refetch(),
+          whatsappQuery.refetch(),
+          usageQuery.refetch(),
+        ]
         : []),
     ]);
   };
@@ -311,13 +313,14 @@ export function SystemCheckPage() {
           : 'ok';
 
   // 7. PayPal Sandbox
-  const paypalStatus: CheckState = plansQuery.isLoading
-    ? 'loading'
-    : !PAYPAL_CLIENT_ID || plansQuery.isError
-      ? 'error'
-      : (plansQuery.data?.length ?? 0) >= 3
-        ? 'ok'
-        : 'warn';
+  const paypalStatus: CheckState =
+    plansQuery.isLoading || paypalConfigLoading
+      ? 'loading'
+      : !paypalClientConfigured || plansQuery.isError
+        ? 'error'
+        : (plansQuery.data?.length ?? 0) >= 3
+          ? 'ok'
+          : 'warn';
 
   // 8. Cloudflared HTTPS Tunnel
   const cleanTunnelUrl = tunnelUrl.trim().replace(/\/+$/, '');
@@ -527,8 +530,8 @@ export function SystemCheckPage() {
             <p>
               {calendarQuery.data && calendarQuery.data.length > 0
                 ? calendarQuery.data
-                    .map((c) => c.googleEmail ?? c.calendarId)
-                    .join(', ')
+                  .map((c) => c.googleEmail ?? c.calendarId)
+                  .join(', ')
                 : 'Conecta una cuenta Google para habilitar sincronizacion bidireccional de citas.'}
             </p>
             {hasTenant && (
@@ -656,8 +659,10 @@ export function SystemCheckPage() {
             <div className="flex items-center gap-2 font-medium text-[#2B2D31]">
               <StatusIcon status={paypalStatus} />
               <span>
-                VITE_PAYPAL_CLIENT_ID:{' '}
-                {PAYPAL_CLIENT_ID ? 'Configurada' : 'Faltante en .env'}
+                PayPal Client ID (SDK tarjeta):{' '}
+                {paypalClientConfigured
+                  ? 'Configurado'
+                  : 'Faltante en backend / .env'}
               </span>
             </div>
             <p>
