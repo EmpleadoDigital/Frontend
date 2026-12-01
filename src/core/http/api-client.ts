@@ -8,8 +8,19 @@ import {
   type PlanLimitDetail,
 } from '@/core/billing/plan-limit.store';
 
-export const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+function resolveApiBaseUrl(): string {
+  const envUrl = import.meta.env.VITE_API_URL?.trim();
+  if (
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    (!envUrl || envUrl.startsWith('http://localhost'))
+  ) {
+    return '/api';
+  }
+  return envUrl || 'http://localhost:3000/api';
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 export const apiClient = axios.create({
   baseURL: API_BASE_URL,

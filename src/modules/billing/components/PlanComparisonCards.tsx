@@ -177,7 +177,7 @@ export function PlanComparisonCards({
                   className="w-full font-bold bg-[#FFC93C] text-[#2B2D31] hover:bg-[#F2B71C]"
                   onClick={() => onSelectPaidPlan(plan)}
                 >
-                  Contratar {plan.name} con PayPal
+                  Contratar {plan.name}
                 </Button>
               )}
             </div>

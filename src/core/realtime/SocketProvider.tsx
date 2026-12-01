@@ -4,8 +4,19 @@ import { io, type Socket } from 'socket.io-client';
 import { useAuthStore } from '@/core/auth/auth.store';
 import { useNotificationsStore } from '@/core/realtime/notifications.store';
 
-const WS_BASE_URL =
-  import.meta.env.VITE_WS_URL || 'http://localhost:3000';
+function resolveWsBaseUrl(): string {
+  const envUrl = import.meta.env.VITE_WS_URL?.trim();
+  if (
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    (!envUrl || envUrl.startsWith('http://localhost'))
+  ) {
+    return window.location.origin;
+  }
+  return envUrl || 'http://localhost:3000';
+}
+
+const WS_BASE_URL = resolveWsBaseUrl();
 
 export function SocketProvider({ children }: { children: React.ReactNode }) {
   const accessToken = useAuthStore((s) => s.accessToken);

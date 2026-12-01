@@ -20,6 +20,7 @@ import { DiscountsPage } from '@/modules/discounts/pages/DiscountsPage';
 import { IntegrationsPage } from '@/modules/google-calendar/pages/IntegrationsPage';
 import { OnboardingPage } from '@/modules/onboarding/pages/OnboardingPage';
 import { PaymentsCenterPage } from '@/modules/payments/pages/PaymentsCenterPage';
+import { PayPalSdkProvider } from '@/modules/payments/components/PayPalSdkProvider';
 import { PublicCheckoutPage } from '@/modules/payments/pages/PublicCheckoutPage';
 import { ProductsPage } from '@/modules/products/pages/ProductsPage';
 import { PromotionsPage } from '@/modules/promotions/pages/PromotionsPage';
@@ -145,9 +146,11 @@ function AppRoutes() {
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <AppRoutes />
-      </BrowserRouter>
+      <PayPalSdkProvider>
+        <BrowserRouter>
+          <AppRoutes />
+        </BrowserRouter>
+      </PayPalSdkProvider>
     </QueryClientProvider>
   );
 }

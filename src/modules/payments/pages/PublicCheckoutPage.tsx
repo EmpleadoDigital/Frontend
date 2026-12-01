@@ -86,7 +86,7 @@ export function PublicCheckoutPage() {
                 {summary?.business.name || 'Empleado Digital'}
               </p>
               <p className="text-[11px] text-[#D9DADC]/70">
-                Pago con tarjeta · PayPal Sandbox
+                Pago seguro con tarjeta
               </p>
             </div>
           </div>
@@ -232,17 +232,12 @@ export function PublicCheckoutPage() {
                   </div>
                 )}
 
-                {captureMutation.isPending ? (
-                  <div className="rounded-xl border border-[#D9DADC] bg-[#F6F7F9] py-5 text-center space-y-2">
-                    <div className="mx-auto h-6 w-6 animate-spin rounded-full border-2 border-[#2B2D31]/20 border-t-[#FFC93C]" />
-                    <p className="text-xs font-semibold text-[#2B2D31]">
-                      Confirmando pago con PayPal Sandbox...
-                    </p>
-                  </div>
-                ) : summary.paypalOrderId ? (
+                {summary.paypalOrderId ? (
                   <PayPalCardCheckout
                     amount={summary.amount}
                     currency={summary.currency || 'MXN'}
+                    isProcessing={captureMutation.isPending}
+                    processingText="Confirmando pago..."
                     createOrder={async () => summary.paypalOrderId!}
                     onApproveOrder={async (orderId) => {
                       await captureMutation.mutateAsync(orderId);
@@ -251,13 +246,13 @@ export function PublicCheckoutPage() {
                   />
                 ) : (
                   <div className="rounded-xl border border-[#D9DADC] bg-[#F6F7F9] p-3 text-xs text-[#2B2D31]/70 text-center">
-                    Este cobro aun no tiene una orden PayPal Sandbox generada. Solicita un nuevo enlace al negocio.
+                    Este cobro aun no tiene una orden de pago generada. Solicita un nuevo enlace al negocio.
                   </div>
                 )}
 
                 <div className="flex items-center justify-center gap-1.5 pt-1 text-[11px] text-[#2B2D31]/55">
                   <ShieldCheck className="h-3.5 w-3.5 text-[#2B2D31]" />
-                  Transaccion verificada por PayPal REST API v2 (Sandbox MXN)
+                  Transaccion protegida con cifrado TLS
                 </div>
               </CardContent>
             </>

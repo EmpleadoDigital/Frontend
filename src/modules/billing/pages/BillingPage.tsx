@@ -119,7 +119,7 @@ export function BillingPage() {
             Planes, Cuotas y Membresia
           </h1>
           <p className="mt-1 text-sm text-[#2B2D31]/65">
-            Compara capacidades, revisa tu consumo y gestiona tu suscripcion en PayPal Sandbox.
+            Compara capacidades, revisa tu consumo y gestiona tu membresia.
           </p>
         </div>
         {subscriptionQuery.data && (
