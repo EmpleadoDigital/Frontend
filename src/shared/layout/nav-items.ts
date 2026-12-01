@@ -1,5 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Activity,
   BarChart3,
   Briefcase,
   Building2,
@@ -132,6 +133,12 @@ export function getNavItems(
       to: '/settings/security',
       icon: Shield,
       roles: ['OWNER', 'STAFF', 'SUPER_ADMIN'],
+    },
+    {
+      label: 'Diagnostico',
+      to: '/settings/system-check',
+      icon: Activity,
+      roles: ['OWNER', 'SUPER_ADMIN'],
     },
     {
       label: 'Planes y Cuotas',

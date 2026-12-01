@@ -12,6 +12,8 @@ export interface LiveNotification {
 
 interface NotificationsState {
   items: LiveNotification[];
+  socketConnected: boolean;
+  setSocketConnected: (connected: boolean) => void;
   addNotification: (item: Omit<LiveNotification, 'id' | 'read' | 'createdAt'>) => void;
   markAllRead: () => void;
   clearAll: () => void;
@@ -19,6 +21,8 @@ interface NotificationsState {
 
 export const useNotificationsStore = create<NotificationsState>((set) => ({
   items: [],
+  socketConnected: false,
+  setSocketConnected: (connected) => set({ socketConnected: connected }),
   addNotification: (item) =>
     set((state) => ({
       items: [

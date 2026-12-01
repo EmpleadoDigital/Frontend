@@ -34,10 +34,10 @@ export function AppLayout({
   });
 
   return (
-    <div className="min-h-screen text-[#2B2D31]">
+    <div className="min-h-screen overflow-x-hidden text-[#2B2D31]">
       <SidebarNav items={navItems} escalationsCount={escalationsCount} />
 
-      <div className="lg:pl-64 flex min-h-screen flex-col">
+      <div className="lg:pl-64 flex min-h-screen min-w-0 flex-col">
         <TenantHeader
           profile={profileQuery.data}
           planName={planName}
@@ -45,7 +45,7 @@ export function AppLayout({
           notificationSlot={notificationSlot}
         />
 
-        <main className="flex-1 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 w-full space-y-5">
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 pb-24 lg:pb-8 w-full space-y-5">
           {profileQuery.data?.onboardingCompleted === false &&
             location.pathname !== '/onboarding' && (
               <div className="animate-ed-fade-up flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-2xl border border-[#FFC93C] bg-[#FFC93C]/20 px-4 py-3 text-xs text-[#2B2D31] shadow-xs">
