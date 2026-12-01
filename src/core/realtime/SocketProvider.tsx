@@ -11,15 +11,23 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
   const accessToken = useAuthStore((s) => s.accessToken);
   const queryClient = useQueryClient();
   const addNotification = useNotificationsStore((s) => s.addNotification);
+  const setSocketConnected = useNotificationsStore((s) => s.setSocketConnected);
 
   useEffect(() => {
-    if (!accessToken) return;
+    if (!accessToken) {
+      setSocketConnected(false);
+      return;
+    }
 
     const socket: Socket = io(WS_BASE_URL, {
       auth: { token: accessToken },
       transports: ['websocket', 'polling'],
       reconnection: true,
     });
+
+    socket.on('connect', () => setSocketConnected(true));
+    socket.on('disconnect', () => setSocketConnected(false));
+    socket.on('connect_error', () => setSocketConnected(false));
 
     const invalidate = (keys: string[][], title?: string, description?: string, to = '/copilot', eventName = 'system') => {
       for (const key of keys) {
@@ -79,9 +87,10 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     });
 
     return () => {
+      setSocketConnected(false);
       socket.disconnect();
     };
-  }, [accessToken, queryClient, addNotification]);
+  }, [accessToken, queryClient, addNotification, setSocketConnected]);
 
   return <>{children}</>;
 }

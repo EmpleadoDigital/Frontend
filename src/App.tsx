@@ -27,6 +27,7 @@ import { ReportsPage } from '@/modules/reports/pages/ReportsPage';
 import { ResourcesPage } from '@/modules/resources/pages/ResourcesPage';
 import { SalesPage } from '@/modules/sales/pages/SalesPage';
 import { SecuritySettingsPage } from '@/modules/security/pages/SecuritySettingsPage';
+import { SystemCheckPage } from '@/modules/security/pages/SystemCheckPage';
 import { ServicesPage } from '@/modules/services/pages/ServicesPage';
 import { BusinessProfilePage } from '@/modules/tenant/pages/BusinessProfilePage';
 import { InboxPage } from '@/modules/whatsapp/pages/InboxPage';
@@ -126,6 +127,9 @@ function AppRoutes() {
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/payments" element={<PaymentsCenterPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route element={<RoleGuard allowedRoles={['OWNER', 'SUPER_ADMIN']} />}>
+            <Route path="/settings/system-check" element={<SystemCheckPage />} />
+          </Route>
           <Route element={<RoleGuard allowedRoles={['SUPER_ADMIN']} />}>
             <Route path="/admin" element={<AdminDashboardPage />} />
           </Route>
