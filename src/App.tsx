@@ -19,6 +19,7 @@ import { DiscountsPage } from '@/modules/discounts/pages/DiscountsPage';
 import { IntegrationsPage } from '@/modules/google-calendar/pages/IntegrationsPage';
 import { OnboardingPage } from '@/modules/onboarding/pages/OnboardingPage';
 import { PaymentsCenterPage } from '@/modules/payments/pages/PaymentsCenterPage';
+import { PublicCheckoutPage } from '@/modules/payments/pages/PublicCheckoutPage';
 import { ProductsPage } from '@/modules/products/pages/ProductsPage';
 import { ReportsPage } from '@/modules/reports/pages/ReportsPage';
 import { ResourcesPage } from '@/modules/resources/pages/ResourcesPage';
@@ -82,6 +83,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/login" element={<LoginPage />} />
       <Route path="/register" element={<RegisterPage />} />
+      <Route path="/pay/:paymentId" element={<PublicCheckoutPage />} />
 
       <Route element={<ProtectedRoute />}>
         <Route element={<AppShell />}>

@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, CreditCard, DollarSign } from 'lucide-react';
+import {
+  CheckCircle2,
+  Copy,
+  CreditCard,
+  DollarSign,
+  ExternalLink,
+  Link2,
+  Send,
+} from 'lucide-react';
 import { extractApiErrorMessage } from '@/modules/auth/hooks/useAuth';
 import { FeatureGate } from '@/modules/billing/components/FeatureGate';
 import {
   paymentsApi,
+  type CreatePayPalOrderResponse,
   type PendingPaymentItem,
 } from '@/modules/payments/services/payments.api';
 import { Badge } from '@/shared/ui/Badge';
@@ -18,6 +27,13 @@ export function PaymentsCenterPage() {
   const [selected, setSelected] = useState<PendingPaymentItem | null>(null);
   const [amount, setAmount] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [generatedOrder, setGeneratedOrder] =
+    useState<CreatePayPalOrderResponse | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
 
   const pendingQuery = useQuery({
     queryKey: ['payments', 'pending'],
@@ -39,10 +55,55 @@ export function PaymentsCenterPage() {
       setSelected(null);
       setAmount('');
       setError(null);
+      setFeedback({
+        type: 'success',
+        text: 'Pago manual registrado correctamente.',
+      });
       void queryClient.invalidateQueries({ queryKey: ['payments'] });
     },
     onError: (err) => {
       setError(extractApiErrorMessage(err, 'No se pudo registrar el pago.'));
+    },
+  });
+
+  const paypalOrderMutation = useMutation({
+    mutationFn: (appointmentId: string) =>
+      paymentsApi.createPayPalOrder({ appointmentId }),
+    onSuccess: (data) => {
+      setGeneratedOrder(data);
+      setCopied(false);
+      setFeedback(null);
+      void queryClient.invalidateQueries({ queryKey: ['payments'] });
+    },
+    onError: (err) => {
+      setFeedback({
+        type: 'error',
+        text: extractApiErrorMessage(
+          err,
+          'No se pudo generar la orden de PayPal Sandbox.',
+        ),
+      });
+    },
+  });
+
+  const reminderMutation = useMutation({
+    mutationFn: (appointmentId: string) =>
+      paymentsApi.sendReminder(appointmentId, { includePayPalLink: true }),
+    onSuccess: (res) => {
+      setFeedback({
+        type: 'success',
+        text: `Recordatorio enviado por WhatsApp a ${res.customerPhone} (${res.paymentUrl}).`,
+      });
+      void queryClient.invalidateQueries({ queryKey: ['payments'] });
+    },
+    onError: (err) => {
+      setFeedback({
+        type: 'error',
+        text: extractApiErrorMessage(
+          err,
+          'No se pudo enviar el recordatorio por WhatsApp.',
+        ),
+      });
     },
   });
 
@@ -54,7 +115,7 @@ export function PaymentsCenterPage() {
       feature="payment_reminders"
       requiredPlanLabel="Plan Pro"
       title="Centro de Cobranza y Adeudos"
-      description="Controla saldos pendientes, registra abonos manuales al instante y envia recordatorios de cobro."
+      description="Controla saldos pendientes, genera links PayPal Sandbox, registra abonos manuales y envia recordatorios de cobro por WhatsApp."
     >
       <div className="space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -63,7 +124,7 @@ export function PaymentsCenterPage() {
               Centro de Cobranza
             </h1>
             <p className="mt-0.5 text-sm text-[#2B2D31]/65">
-              Citas con saldo pendiente y registro de pagos capturados.
+              Citas con saldo pendiente, enlaces PayPal Sandbox y recordatorios por WhatsApp.
             </p>
           </div>
           <div className="rounded-2xl bg-[#2B2D31] px-4 py-2.5 text-white flex items-center gap-3">
@@ -78,6 +139,18 @@ export function PaymentsCenterPage() {
             </div>
           </div>
         </div>
+
+        {feedback && (
+          <div
+            className={
+              feedback.type === 'success'
+                ? 'rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-xs text-emerald-800'
+                : 'rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-700'
+            }
+          >
+            {feedback.text}
+          </div>
+        )}
 
         <Card>
           <CardHeader>
@@ -103,10 +176,10 @@ export function PaymentsCenterPage() {
                 {pending.map((item) => (
                   <div
                     key={item.appointmentId}
-                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#D9DADC] bg-[#F6F7F9] p-4"
+                    className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 rounded-xl border border-[#D9DADC] bg-[#F6F7F9] p-4"
                   >
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-sm font-bold text-[#2B2D31]">
                           {item.customerName}
                         </span>
@@ -128,16 +201,40 @@ export function PaymentsCenterPage() {
                         ${item.priceTotal.toFixed(2)})
                       </p>
                     </div>
-                    <Button
-                      size="sm"
-                      onClick={() => {
-                        setSelected(item);
-                        setAmount(String(item.balanceDue));
-                        setError(null);
-                      }}
-                    >
-                      Registrar pago manual
-                    </Button>
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={paypalOrderMutation.isPending}
+                        onClick={() =>
+                          paypalOrderMutation.mutate(item.appointmentId)
+                        }
+                      >
+                        <Link2 className="h-3.5 w-3.5" />
+                        Link PayPal
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={reminderMutation.isPending}
+                        onClick={() =>
+                          reminderMutation.mutate(item.appointmentId)
+                        }
+                      >
+                        <Send className="h-3.5 w-3.5" />
+                        Enviar WhatsApp
+                      </Button>
+                      <Button
+                        size="sm"
+                        onClick={() => {
+                          setSelected(item);
+                          setAmount(String(item.balanceDue));
+                          setError(null);
+                        }}
+                      >
+                        Pago manual
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -162,6 +259,7 @@ export function PaymentsCenterPage() {
                       <th className="py-2 pr-4 font-semibold">Cliente</th>
                       <th className="py-2 pr-4 font-semibold">Monto</th>
                       <th className="py-2 pr-4 font-semibold">Metodo</th>
+                      <th className="py-2 pr-4 font-semibold">Estado</th>
                       <th className="py-2 font-semibold">Fecha</th>
                     </tr>
                   </thead>
@@ -176,6 +274,19 @@ export function PaymentsCenterPage() {
                         </td>
                         <td className="py-2.5 pr-4">
                           <Badge variant="outline">{rec.provider}</Badge>
+                        </td>
+                        <td className="py-2.5 pr-4">
+                          <Badge
+                            variant={
+                              rec.status === 'PAID'
+                                ? 'success'
+                                : rec.status === 'PENDING'
+                                  ? 'warning'
+                                  : 'danger'
+                            }
+                          >
+                            {rec.status}
+                          </Badge>
                         </td>
                         <td className="py-2.5 text-[#2B2D31]/70">
                           {new Date(rec.createdAt).toLocaleString('es-MX')}
@@ -232,6 +343,64 @@ export function PaymentsCenterPage() {
             </Button>
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={Boolean(generatedOrder)}
+        onClose={() => setGeneratedOrder(null)}
+        title="Enlace de Cobro PayPal Sandbox"
+        description="Comparte esta pagina publica con el cliente para que pague con PayPal en MXN sin crear cuenta."
+      >
+        {generatedOrder && (
+          <div className="space-y-4">
+            <div className="rounded-xl border border-[#D9DADC] bg-[#F6F7F9] p-3.5 space-y-2 text-xs">
+              <div className="flex justify-between">
+                <span className="text-[#2B2D31]/65">Monto</span>
+                <span className="font-bold text-[#2B2D31]">
+                  ${generatedOrder.amount.toFixed(2)} {generatedOrder.currency}
+                </span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-[#2B2D31]/65">Orden PayPal</span>
+                <span className="font-mono font-semibold text-[#2B2D31]">
+                  {generatedOrder.paypalOrderId}
+                </span>
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label>Enlace publico (/pay/:paymentId)</Label>
+              <div className="flex gap-2">
+                <Input value={generatedOrder.publicUrl} readOnly />
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    void navigator.clipboard.writeText(generatedOrder.publicUrl);
+                    setCopied(true);
+                  }}
+                >
+                  <Copy className="h-4 w-4" />
+                  {copied ? 'Copiado' : 'Copiar'}
+                </Button>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap justify-end gap-2 pt-1">
+              <a
+                href={generatedOrder.publicUrl}
+                target="_blank"
+                rel="noreferrer"
+              >
+                <Button variant="outline">
+                  <ExternalLink className="h-4 w-4" />
+                  Abrir checkout
+                </Button>
+              </a>
+              <Button onClick={() => setGeneratedOrder(null)}>Listo</Button>
+            </div>
+          </div>
+        )}
       </Modal>
     </FeatureGate>
   );
