@@ -33,6 +33,7 @@ export function PaymentsCenterPage() {
     text: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [capturingCard, setCapturingCard] = useState(false);
 
   const pendingQuery = useQuery({
     queryKey: ['payments', 'pending'],
@@ -349,10 +350,11 @@ export function PaymentsCenterPage() {
         open={Boolean(generatedOrder)}
         onClose={() => {
           setError(null);
+          setCapturingCard(false);
           setGeneratedOrder(null);
         }}
-        title="Cobro con Tarjeta · PayPal Sandbox"
-        description="Cobra ahora mismo con tarjeta de debito o credito de prueba, o comparte el enlace publico /pay/:paymentId."
+        title="Cobro con Tarjeta"
+        description="Cobra al instante con tarjeta de debito o credito o comparte el enlace de pago con tu cliente."
       >
         {generatedOrder && (
           <div className="space-y-4">
@@ -364,7 +366,7 @@ export function PaymentsCenterPage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-[#2B2D31]/65">Orden PayPal</span>
+                <span className="text-[#2B2D31]/65">Referencia de orden</span>
                 <span className="font-mono font-semibold text-[#2B2D31]">
                   {generatedOrder.paypalOrderId}
                 </span>
@@ -380,24 +382,29 @@ export function PaymentsCenterPage() {
             <PayPalCardCheckout
               amount={generatedOrder.amount}
               currency={generatedOrder.currency || 'MXN'}
+              isProcessing={capturingCard}
+              processingText="Confirmando pago con tarjeta..."
               createOrder={async () => generatedOrder.paypalOrderId}
               onApproveOrder={async (orderId) => {
+                setCapturingCard(true);
                 try {
                   await paymentsApi.capturePayPalOrder(orderId);
                   setError(null);
                   setGeneratedOrder(null);
                   setFeedback({
                     type: 'success',
-                    text: 'Pago con tarjeta capturado correctamente en PayPal Sandbox.',
+                    text: 'Pago con tarjeta confirmado correctamente.',
                   });
                   void queryClient.invalidateQueries({ queryKey: ['payments'] });
                 } catch (err) {
                   setError(
                     extractApiErrorMessage(
                       err,
-                      'No se pudo capturar el pago con tarjeta.',
+                      'No se pudo confirmar el pago con tarjeta.',
                     ),
                   );
+                } finally {
+                  setCapturingCard(false);
                 }
               }}
               onError={setError}
@@ -426,6 +433,7 @@ export function PaymentsCenterPage() {
                 variant="outline"
                 onClick={() => {
                   setError(null);
+                  setCapturingCard(false);
                   setGeneratedOrder(null);
                 }}
               >
