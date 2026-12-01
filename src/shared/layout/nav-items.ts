@@ -7,6 +7,7 @@ import {
   CalendarCheck,
   CreditCard,
   LayoutDashboard,
+  Megaphone,
   MessageCircle,
   MessageSquare,
   Package,
@@ -88,6 +89,12 @@ export function getNavItems(
       label: 'Descuentos',
       to: '/discounts',
       icon: Percent,
+      roles: ['OWNER'],
+    },
+    {
+      label: 'Promociones',
+      to: '/promotions',
+      icon: Megaphone,
       roles: ['OWNER'],
     },
     {
