@@ -63,7 +63,7 @@ export function SocketProvider({ children }: { children: React.ReactNode }) {
     });
 
     socket.on('subscription:updated', () => {
-      invalidate([['plans-usage'], ['plans']], 'Plan actualizado', 'Tu suscripcion y cuotas fueron actualizadas.', '/settings/billing', 'subscription:updated');
+      invalidate([['plans-usage'], ['plans'], ['subscription']], 'Plan actualizado', 'Tu suscripcion y cuotas fueron actualizadas.', '/settings/billing', 'subscription:updated');
     });
 
     socket.on('security:alert', () => {
