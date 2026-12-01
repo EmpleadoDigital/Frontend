@@ -2,7 +2,8 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter, Link, Navigate, Route, Routes } from 'react-router-dom';
 import { queryClient } from '@/core/query/query-client';
 import { SocketProvider } from '@/core/realtime/SocketProvider';
-import { ProtectedRoute } from '@/core/router/ProtectedRoute';
+import { ProtectedRoute, RoleGuard } from '@/core/router/ProtectedRoute';
+import { AdminDashboardPage } from '@/modules/admin/pages/AdminDashboardPage';
 import { useHydrateAuth } from '@/modules/auth/hooks/useAuth';
 import { LoginPage } from '@/modules/auth/pages/LoginPage';
 import { RegisterPage } from '@/modules/auth/pages/RegisterPage';
@@ -125,6 +126,9 @@ function AppRoutes() {
           <Route path="/inbox" element={<InboxPage />} />
           <Route path="/payments" element={<PaymentsCenterPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route element={<RoleGuard allowedRoles={['SUPER_ADMIN']} />}>
+            <Route path="/admin" element={<AdminDashboardPage />} />
+          </Route>
           <Route path="*" element={<ModuleComingSoonPage />} />
         </Route>
       </Route>
